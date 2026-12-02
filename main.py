@@ -1333,7 +1333,11 @@ class MemeWiki(Star):
         try:
             from types import SimpleNamespace
 
-            from astrbot.core.tools import web_search_tools as wst
+            # AstrBot 4.30 迁移了内置工具模块；旧版仍从 core.tools 导出。
+            try:
+                from astrbot.core.astr_agent_runtime.tools import web_search_tools as wst
+            except ImportError:
+                from astrbot.core.tools import web_search_tools as wst
 
             cfg = self.context.get_config(umo=event.unified_msg_origin)
             ps = cfg.get("provider_settings", {}) if cfg else {}
@@ -1355,6 +1359,7 @@ class MemeWiki(Star):
             cls_name = tool_map.get(provider)
             if not cls_name or not hasattr(wst, cls_name):
                 return ""
+            # 4.30 的 _get_runtime 仍读取 context.context.event/context，旧版结构相同。
             shim = SimpleNamespace(
                 context=SimpleNamespace(event=event, context=self.context)
             )
